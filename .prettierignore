@@ -1,0 +1,14 @@
+dist
+node_modules
+.data
+.asksafe
+pnpm-lock.yaml
+*.db
+docs
+*.md
+packages/cli/web
+packages/cli/demo
+packages/core/test/fixtures/sales/*.yaml
+packages/core/schemas
+examples/desktop/dist
+examples/desktop/release

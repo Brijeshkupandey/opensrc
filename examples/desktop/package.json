@@ -1,0 +1,62 @@
+{
+  "name": "@asksafe/desktop-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop app template: AskSafe in an Electron window for one project (asksafe.yaml).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "bundle": "node build.mjs",
+    "test": "vitest run",
+    "dist": "pnpm bundle && electron-builder",
+    "dist:dir": "pnpm bundle && electron-builder --dir"
+  },
+  "devDependencies": {
+    "@asksafe/core": "workspace:*",
+    "@asksafe/db-postgres": "workspace:*",
+    "@asksafe/server": "workspace:*",
+    "electron": "38.8.6",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.0",
+    "playwright": "1.63.0",
+    "tsx": "^4.20.0"
+  },
+  "build": {
+    "appId": "dev.asksafe.desktop",
+    "productName": "AskSafe",
+    "files": [
+      "dist/main.mjs",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "dist/main.mjs"
+    },
+    "extraResources": [
+      {
+        "from": "../../packages/cli/web",
+        "to": "web"
+      }
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.business"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    },
+    "executableName": "asksafe",
+    "publish": null
+  },
+  "author": "Brijesh Kumar Pandey"
+}

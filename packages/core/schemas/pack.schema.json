@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,30}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "tagline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domainNotes": {
+      "default": "",
+      "type": "string"
+    },
+    "starters": {
+      "default": [],
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "vocabulary": {
+      "default": "vocabulary.yaml",
+      "type": "string"
+    },
+    "golden": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "keyLabel": {
+          "type": "string"
+        },
+        "entitlementsSql": {
+          "type": "string"
+        },
+        "tables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "type": "string"
+              },
+              "mask": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "last4",
+                    "redact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "keyLabel",
+        "entitlementsSql",
+        "tables"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "tagline",
+    "role"
+  ],
+  "additionalProperties": false
+}

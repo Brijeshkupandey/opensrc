@@ -1,0 +1,8 @@
+What were our sales last month, and how does that compare with the month before?
+Break that down by region
+Which region grew the most compared with the same period last year?
+For that region, who are the top 5 customers by revenue this year?
+Which of those customers have overdue invoices, and how much?
+/export xlsx
+/history
+/exit

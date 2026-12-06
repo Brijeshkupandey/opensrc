@@ -1,0 +1,47 @@
+{
+  "name": "@asksafe/server",
+  "version": "0.1.0",
+  "description": "AskSafe REST API server: guarded natural-language questions over HTTP with SSO-proxy or JWT identity.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@asksafe/core": "workspace:^",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

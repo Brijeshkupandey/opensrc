@@ -1,0 +1,49 @@
+{
+  "name": "@asksafe/provider-copilot",
+  "version": "0.1.0",
+  "description": "AskSafe AI provider for GitHub Copilot (via @github/copilot-sdk).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "@asksafe/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@asksafe/core": "workspace:*"
+  },
+  "dependencies": {
+    "@github/copilot-sdk": "^1.0.26"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/provider-copilot"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

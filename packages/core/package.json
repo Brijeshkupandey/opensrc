@@ -1,0 +1,62 @@
+{
+  "name": "@asksafe/core",
+  "version": "0.1.0",
+  "description": "AskSafe core engine: read-only, guarded natural-language questions over SQL databases (SQL guard, row security, privacy modes, audit log, evaluation).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "text-to-sql",
+    "nl2sql",
+    "ai",
+    "agent",
+    "sql",
+    "row-level-security",
+    "llm"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "dist",
+    "schemas"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./contracts": {
+        "types": "./dist/contracts.d.ts",
+        "import": "./dist/contracts.js",
+        "default": "./dist/contracts.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "gen:schemas": "tsx scripts/gen-schemas.ts"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "yaml": "^2.8.0",
+    "zod": "^4.3.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

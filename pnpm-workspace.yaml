@@ -1,0 +1,11 @@
+packages:
+  - "packages/*"
+  - "examples/*"
+
+# Dependencies allowed to run install scripts.
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+  - oracledb
+  - "@parcel/watcher"
+  - "@tailwindcss/oxide"

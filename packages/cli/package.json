@@ -1,0 +1,66 @@
+{
+  "name": "asksafe",
+  "version": "0.1.0",
+  "description": "Ask your database questions in plain English, safely: read-only SQL guard, row security, privacy modes and a tamper-evident audit log. CLI, MCP server and REST API.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "text-to-sql",
+    "nl2sql",
+    "ai",
+    "sql",
+    "mcp",
+    "llm",
+    "database",
+    "row-level-security",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "asksafe": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "demo",
+    "web",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/bin.js",
+    "build:demo": "node scripts/build-demo-seed.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "cli": "tsx src/bin.ts"
+  },
+  "dependencies": {
+    "@asksafe/core": "workspace:^",
+    "@asksafe/db-postgres": "workspace:^",
+    "@asksafe/mcp": "workspace:^",
+    "@asksafe/server": "workspace:^",
+    "yaml": "^2.8.0"
+  },
+  "optionalDependencies": {
+    "@asksafe/db-mysql": "workspace:^",
+    "@asksafe/db-oracle": "workspace:^",
+    "@asksafe/db-sqlserver": "workspace:^",
+    "@asksafe/provider-copilot": "workspace:^"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "1.63.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

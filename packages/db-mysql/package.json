@@ -1,0 +1,50 @@
+{
+  "name": "@asksafe/db-mysql",
+  "version": "0.1.0",
+  "description": "AskSafe adapter for MySQL and MariaDB (read-only transactions, execution time limits, cancellation).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "@asksafe/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@asksafe/core": "workspace:*",
+    "yaml": "^2.8.0"
+  },
+  "dependencies": {
+    "mysql2": "^3.15.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/db-mysql"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

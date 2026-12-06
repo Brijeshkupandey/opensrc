@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "privacyMode": {
+      "default": "full",
+      "type": "string",
+      "enum": [
+        "full",
+        "summary",
+        "metadata"
+      ]
+    },
+    "allowedProviders": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "allowedBaseUrls": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxRows": {
+      "default": 5000,
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 1000000
+    },
+    "exportFormats": {
+      "default": [
+        "xlsx",
+        "csv",
+        "html"
+      ],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "xlsx",
+          "csv",
+          "pdf",
+          "html"
+        ]
+      }
+    },
+    "classification": {
+      "default": "Confidential – Internal",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "csvLabelLine": {
+      "default": false,
+      "type": "boolean"
+    },
+    "historyRetentionDays": {
+      "default": 90,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3650
+    },
+    "enforceEntitlements": {
+      "default": true,
+      "type": "boolean"
+    },
+    "showSql": {
+      "default": true,
+      "type": "boolean"
+    },
+    "allowIdentityOverride": {
+      "default": false,
+      "type": "boolean"
+    },
+    "allowDevTools": {
+      "default": false,
+      "type": "boolean"
+    },
+    "auditRetentionDays": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 36500
+    }
+  }
+}

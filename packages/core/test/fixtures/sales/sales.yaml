@@ -1,0 +1,456 @@
+# Semantic model: approved business vocabulary for the Sales & Operations database.
+#
+# This file is the single source of truth for what business words mean in SQL.
+# Business analysts own it; changes should be reviewed like code.
+#
+#  - entities:      tables the agent may use, with business labels and synonyms
+#  - relationships: approved join paths
+#  - metrics:       approved calculations (always use these formulas)
+#  - filters:       approved business conditions (e.g. "delayed order")
+#  - time:          how relative periods ("last month", "this quarter") are interpreted
+#
+# Expressions can use {{today}} which is replaced with the current date (YYYY-MM-DD).
+# When an expression differs by database, provide `sqlite:`, `postgres:` and `oracle:` variants.
+
+name: Sales & Operations
+description: >
+  Orders, order lines, products, customers, sales reps, regions, shipments, invoices and
+  payments for a B2B technology reseller.
+
+time:
+  default_date_column: SALES_ORDERS.ORDER_DATE
+  date_storage: "SQLite stores dates as ISO text 'YYYY-MM-DD'; PostgreSQL and Oracle use DATE."
+  fiscal_year_start_month: 1
+  periods:
+    - term: last month
+      meaning: The previous full calendar month.
+    - term: this month
+      meaning: From the 1st of the current month up to and including today (month to date).
+    - term: this year / year to date / YTD
+      meaning: From January 1 of the current year up to and including today.
+    - term: last year
+      meaning: The previous full calendar year.
+    - term: this quarter / QTD
+      meaning: From the first day of the current calendar quarter up to and including today.
+    - term: last quarter
+      meaning: The previous full calendar quarter.
+    - term: last N days
+      meaning: The N days ending today, inclusive of today.
+
+entities:
+  - table: CUSTOMERS
+    label: Customer
+    description: Companies that buy from us. One row per customer account.
+    synonyms: [client, account, buyer, company]
+    columns:
+      - { name: CUSTOMER_ID, label: Customer ID, description: Unique customer key. }
+      - { name: CUSTOMER_NAME, label: Customer, description: Company name. }
+      - {
+          name: SEGMENT,
+          label: Segment,
+          description: "Customer size segment.",
+          synonyms: [tier, customer type],
+          categorical: true,
+        }
+      - {
+          name: INDUSTRY,
+          label: Industry,
+          description: Customer industry / vertical.,
+          synonyms: [vertical, sector],
+          categorical: true,
+        }
+      - { name: REGION_ID, label: Region ID, description: Region the customer belongs to. }
+      - { name: CITY, label: City, description: Customer head-office city., categorical: true }
+      - { name: ACCOUNT_REP_ID, label: Account rep ID, description: Sales rep who owns the account. }
+      - {
+          name: CREATED_DATE,
+          label: Customer since,
+          description: Date the customer account was created.,
+          synonyms: [signup date, onboarding date],
+        }
+      - {
+          name: CREDIT_LIMIT,
+          label: Credit limit,
+          description: Approved credit limit in USD.,
+          format: currency,
+        }
+      - {
+          name: IS_ACTIVE,
+          label: Active,
+          description: "1 = active customer, 0 = churned/inactive.",
+          synonyms: [churned, inactive],
+        }
+      - { name: CONTACT_EMAIL, label: Contact email, description: Billing contact email., sensitive: true }
+      - { name: CONTACT_PHONE, label: Contact phone, description: Billing contact phone., sensitive: true }
+
+  - table: REGIONS
+    label: Region
+    description: Sales regions.
+    synonyms: [territory, area, geography]
+    columns:
+      - { name: REGION_ID, label: Region ID, description: Unique region key. }
+      - {
+          name: REGION_NAME,
+          label: Region,
+          description: "Region name (North, South, East, West, Central).",
+          categorical: true,
+        }
+      - { name: COUNTRY, label: Country, description: Country of the region., categorical: true }
+
+  - table: SALES_REPS
+    label: Sales rep
+    description: Sales representatives. Each rep belongs to one region.
+    synonyms: [salesperson, account manager, rep, seller]
+    columns:
+      - { name: REP_ID, label: Rep ID, description: Unique sales rep key. }
+      - { name: REP_NAME, label: Sales rep, description: Full name of the rep. }
+      - { name: REGION_ID, label: Region ID, description: Rep's home region. }
+      - { name: HIRE_DATE, label: Hire date, description: Date the rep joined. }
+      - { name: EMAIL, label: Rep email, description: Work email., sensitive: true }
+
+  - table: PRODUCT_CATEGORIES
+    label: Product category
+    description: Product categories (Laptops, Monitors, Networking, ...).
+    synonyms: [category, product line, product family]
+    columns:
+      - { name: CATEGORY_ID, label: Category ID, description: Unique category key. }
+      - { name: CATEGORY_NAME, label: Category, description: Category name., categorical: true }
+
+  - table: PRODUCTS
+    label: Product
+    description: Products we sell, with list price and unit cost.
+    synonyms: [item, sku, article, goods]
+    columns:
+      - { name: PRODUCT_ID, label: Product ID, description: Unique product key. }
+      - { name: PRODUCT_NAME, label: Product, description: Product name. }
+      - { name: SKU, label: SKU, description: Stock keeping unit code. }
+      - { name: CATEGORY_ID, label: Category ID, description: Product category. }
+      - { name: UNIT_PRICE, label: List price, description: Current list price in USD., format: currency }
+      - {
+          name: UNIT_COST,
+          label: Unit cost,
+          description: Current unit cost in USD (used for margin).,
+          format: currency,
+        }
+      - { name: LAUNCH_DATE, label: Launch date, description: Date the product became available. }
+      - {
+          name: IS_ACTIVE,
+          label: Active,
+          description: "1 = currently sold, 0 = discontinued.",
+          synonyms: [discontinued],
+        }
+
+  - table: SALES_ORDERS
+    label: Sales order
+    description: >
+      One row per customer order. ORDER_DATE is the booking date and the default date for sales.
+      Cancelled orders (STATUS = 'CANCELLED') never count towards sales.
+    synonyms: [order, booking, purchase, deal]
+    columns:
+      - { name: ORDER_ID, label: Order ID, description: Unique order key. }
+      - { name: ORDER_NUMBER, label: Order number, description: Business order number (SO-000123). }
+      - { name: CUSTOMER_ID, label: Customer ID, description: Customer who placed the order. }
+      - { name: REP_ID, label: Rep ID, description: Sales rep credited with the order. }
+      - {
+          name: ORDER_DATE,
+          label: Order date,
+          description: Date the order was booked.,
+          synonyms: [booking date, sale date],
+        }
+      - {
+          name: PROMISED_DELIVERY_DATE,
+          label: Promised delivery date,
+          description: Delivery date promised to the customer.,
+          synonyms: [due date, committed date, SLA date],
+        }
+      - {
+          name: STATUS,
+          label: Order status,
+          description: "OPEN, SHIPPED, DELIVERED or CANCELLED.",
+          categorical: true,
+        }
+      - {
+          name: CHANNEL,
+          label: Channel,
+          description: "Sales channel: Online, Direct or Partner.",
+          synonyms: [sales channel],
+          categorical: true,
+        }
+
+  - table: ORDER_LINES
+    label: Order line
+    description: Products on an order, with quantity, actual selling price and discount.
+    synonyms: [line item, order item]
+    columns:
+      - { name: ORDER_LINE_ID, label: Order line ID, description: Unique line key. }
+      - { name: ORDER_ID, label: Order ID, description: Parent order. }
+      - { name: LINE_NO, label: Line number, description: Line number within the order. }
+      - { name: PRODUCT_ID, label: Product ID, description: Product sold. }
+      - {
+          name: QUANTITY,
+          label: Quantity,
+          description: Units sold.,
+          synonyms: [units, qty, volume],
+          format: integer,
+        }
+      - {
+          name: UNIT_PRICE,
+          label: Selling price,
+          description: Actual unit selling price before discount.,
+          format: currency,
+        }
+      - {
+          name: DISCOUNT_PCT,
+          label: Discount,
+          description: "Discount as a fraction (0.10 = 10%).",
+          format: percent,
+        }
+
+  - table: SHIPMENTS
+    label: Shipment
+    description: >
+      Shipment of an order (at most one per order). DELIVERED_DATE is empty while in transit.
+    synonyms: [delivery, dispatch, consignment]
+    columns:
+      - { name: SHIPMENT_ID, label: Shipment ID, description: Unique shipment key. }
+      - { name: ORDER_ID, label: Order ID, description: Order shipped. }
+      - {
+          name: CARRIER,
+          label: Carrier,
+          description: Shipping carrier.,
+          synonyms: [shipper, logistics partner, courier],
+          categorical: true,
+        }
+      - {
+          name: SHIP_DATE,
+          label: Ship date,
+          description: Date the order left the warehouse.,
+          synonyms: [dispatch date],
+        }
+      - {
+          name: DELIVERED_DATE,
+          label: Delivered date,
+          description: Date delivered to the customer (null if in transit).,
+          synonyms: [delivery date],
+        }
+      - { name: STATUS, label: Shipment status, description: "IN_TRANSIT or DELIVERED.", categorical: true }
+
+  - table: INVOICES
+    label: Invoice
+    description: Invoice raised for a shipped order (at most one per order).
+    synonyms: [bill, receivable, AR]
+    columns:
+      - { name: INVOICE_ID, label: Invoice ID, description: Unique invoice key. }
+      - { name: ORDER_ID, label: Order ID, description: Order invoiced. }
+      - { name: INVOICE_NUMBER, label: Invoice number, description: Business invoice number. }
+      - { name: INVOICE_DATE, label: Invoice date, description: Date invoiced. }
+      - { name: DUE_DATE, label: Due date, description: Payment due date. }
+      - { name: AMOUNT, label: Invoice amount, description: Invoice total in USD., format: currency }
+      - {
+          name: STATUS,
+          label: Invoice status,
+          description: "PAID, OPEN (not yet due) or OVERDUE (past due, unpaid).",
+          categorical: true,
+        }
+
+  - table: PAYMENTS
+    label: Payment
+    description: Customer payments against invoices.
+    synonyms: [receipt, collection, cash received]
+    columns:
+      - { name: PAYMENT_ID, label: Payment ID, description: Unique payment key. }
+      - { name: INVOICE_ID, label: Invoice ID, description: Invoice paid. }
+      - { name: PAYMENT_DATE, label: Payment date, description: Date payment was received. }
+      - { name: AMOUNT, label: Payment amount, description: Amount received in USD., format: currency }
+      - { name: METHOD, label: Payment method, description: "Wire, ACH, Card or Check.", categorical: true }
+
+relationships:
+  - { from: CUSTOMERS.REGION_ID, to: REGIONS.REGION_ID }
+  - { from: CUSTOMERS.ACCOUNT_REP_ID, to: SALES_REPS.REP_ID }
+  - { from: SALES_REPS.REGION_ID, to: REGIONS.REGION_ID }
+  - { from: PRODUCTS.CATEGORY_ID, to: PRODUCT_CATEGORIES.CATEGORY_ID }
+  - { from: SALES_ORDERS.CUSTOMER_ID, to: CUSTOMERS.CUSTOMER_ID }
+  - { from: SALES_ORDERS.REP_ID, to: SALES_REPS.REP_ID }
+  - { from: ORDER_LINES.ORDER_ID, to: SALES_ORDERS.ORDER_ID }
+  - { from: ORDER_LINES.PRODUCT_ID, to: PRODUCTS.PRODUCT_ID }
+  - { from: SHIPMENTS.ORDER_ID, to: SALES_ORDERS.ORDER_ID }
+  - { from: INVOICES.ORDER_ID, to: SALES_ORDERS.ORDER_ID }
+  - { from: PAYMENTS.INVOICE_ID, to: INVOICES.INVOICE_ID }
+
+metrics:
+  - name: revenue
+    label: Revenue
+    synonyms: [sales, net sales, turnover, sales amount, income, bookings value]
+    description: Net sales value after discount, excluding cancelled orders. Dated by ORDER_DATE.
+    expression: SUM(ORDER_LINES.QUANTITY * ORDER_LINES.UNIT_PRICE * (1 - ORDER_LINES.DISCOUNT_PCT))
+    tables: [ORDER_LINES, SALES_ORDERS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: currency
+
+  - name: order_count
+    label: Number of orders
+    synonyms: [orders, order volume, number of orders, bookings]
+    description: Count of distinct orders, excluding cancelled orders.
+    expression: COUNT(DISTINCT SALES_ORDERS.ORDER_ID)
+    tables: [SALES_ORDERS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: integer
+
+  - name: units_sold
+    label: Units sold
+    synonyms: [quantity sold, volume, units]
+    description: Total quantity sold, excluding cancelled orders.
+    expression: SUM(ORDER_LINES.QUANTITY)
+    tables: [ORDER_LINES, SALES_ORDERS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: integer
+
+  - name: average_order_value
+    label: Average order value
+    synonyms: [AOV, average deal size, average basket]
+    description: Revenue divided by number of orders.
+    expression: SUM(ORDER_LINES.QUANTITY * ORDER_LINES.UNIT_PRICE * (1 - ORDER_LINES.DISCOUNT_PCT)) / COUNT(DISTINCT SALES_ORDERS.ORDER_ID)
+    tables: [ORDER_LINES, SALES_ORDERS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: currency
+
+  - name: gross_margin
+    label: Gross margin
+    synonyms: [profit, gross profit, margin]
+    description: Revenue minus cost of goods (quantity x product unit cost), excluding cancelled orders.
+    expression: SUM(ORDER_LINES.QUANTITY * ORDER_LINES.UNIT_PRICE * (1 - ORDER_LINES.DISCOUNT_PCT) - ORDER_LINES.QUANTITY * PRODUCTS.UNIT_COST)
+    tables: [ORDER_LINES, SALES_ORDERS, PRODUCTS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: currency
+
+  - name: gross_margin_pct
+    label: Gross margin %
+    synonyms: [margin percent, margin rate, profitability]
+    description: Gross margin divided by revenue.
+    expression: >
+      SUM(ORDER_LINES.QUANTITY * ORDER_LINES.UNIT_PRICE * (1 - ORDER_LINES.DISCOUNT_PCT) - ORDER_LINES.QUANTITY * PRODUCTS.UNIT_COST)
+      / SUM(ORDER_LINES.QUANTITY * ORDER_LINES.UNIT_PRICE * (1 - ORDER_LINES.DISCOUNT_PCT))
+    tables: [ORDER_LINES, SALES_ORDERS, PRODUCTS]
+    required_filters: ["SALES_ORDERS.STATUS <> 'CANCELLED'"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: percent
+
+  - name: on_time_delivery_rate
+    label: On-time delivery rate
+    synonyms: [OTD, on time rate, delivery performance, SLA compliance]
+    description: Share of delivered shipments delivered on or before the promised date.
+    expression:
+      sqlite: AVG(CASE WHEN SHIPMENTS.DELIVERED_DATE <= SALES_ORDERS.PROMISED_DELIVERY_DATE THEN 1.0 ELSE 0.0 END)
+      postgres: AVG(CASE WHEN SHIPMENTS.DELIVERED_DATE <= SALES_ORDERS.PROMISED_DELIVERY_DATE THEN 1.0 ELSE 0.0 END)
+      oracle: AVG(CASE WHEN SHIPMENTS.DELIVERED_DATE <= SALES_ORDERS.PROMISED_DELIVERY_DATE THEN 1 ELSE 0 END)
+      mysql: AVG(CASE WHEN SHIPMENTS.DELIVERED_DATE <= SALES_ORDERS.PROMISED_DELIVERY_DATE THEN 1.0 ELSE 0.0 END)
+      sqlserver: AVG(CASE WHEN SHIPMENTS.DELIVERED_DATE <= SALES_ORDERS.PROMISED_DELIVERY_DATE THEN 1.0 ELSE 0.0 END)
+    tables: [SHIPMENTS, SALES_ORDERS]
+    required_filters: ["SHIPMENTS.DELIVERED_DATE IS NOT NULL"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: percent
+
+  - name: average_delay_days
+    label: Average delay (days)
+    synonyms: [days late, lateness, delay days]
+    description: Average days delivered after the promised date, for late deliveries only.
+    expression:
+      sqlite: AVG(julianday(SHIPMENTS.DELIVERED_DATE) - julianday(SALES_ORDERS.PROMISED_DELIVERY_DATE))
+      postgres: AVG(SHIPMENTS.DELIVERED_DATE - SALES_ORDERS.PROMISED_DELIVERY_DATE)
+      oracle: AVG(SHIPMENTS.DELIVERED_DATE - SALES_ORDERS.PROMISED_DELIVERY_DATE)
+      mysql: AVG(DATEDIFF(SHIPMENTS.DELIVERED_DATE, SALES_ORDERS.PROMISED_DELIVERY_DATE))
+      sqlserver: AVG(CAST(DATEDIFF(day, SALES_ORDERS.PROMISED_DELIVERY_DATE, SHIPMENTS.DELIVERED_DATE) AS FLOAT))
+    tables: [SHIPMENTS, SALES_ORDERS]
+    required_filters: ["SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE"]
+    date_column: SALES_ORDERS.ORDER_DATE
+    format: decimal
+
+  - name: overdue_receivables
+    label: Overdue receivables
+    synonyms: [overdue amount, past due, unpaid overdue invoices, collections risk]
+    description: Total amount of invoices with STATUS = 'OVERDUE'.
+    expression: SUM(INVOICES.AMOUNT)
+    tables: [INVOICES]
+    required_filters: ["INVOICES.STATUS = 'OVERDUE'"]
+    format: currency
+
+  - name: open_receivables
+    label: Outstanding receivables
+    synonyms: [accounts receivable, AR balance, unpaid invoices, outstanding]
+    description: Total amount of unpaid invoices (OPEN or OVERDUE).
+    expression: SUM(INVOICES.AMOUNT)
+    tables: [INVOICES]
+    required_filters: ["INVOICES.STATUS IN ('OPEN', 'OVERDUE')"]
+    format: currency
+
+  - name: cash_collected
+    label: Cash collected
+    synonyms: [collections, payments received, receipts]
+    description: Total payments received. Dated by PAYMENT_DATE.
+    expression: SUM(PAYMENTS.AMOUNT)
+    tables: [PAYMENTS]
+    date_column: PAYMENTS.PAYMENT_DATE
+    format: currency
+
+filters:
+  - name: delayed_order
+    label: Delayed order
+    synonyms: [late order, late delivery, delayed delivery, missed delivery date, overdue delivery]
+    description: >
+      An order (not cancelled) that was delivered after its promised delivery date, or that is
+      still not delivered although the promised delivery date has passed.
+      Requires SALES_ORDERS LEFT JOIN SHIPMENTS ON SHIPMENTS.ORDER_ID = SALES_ORDERS.ORDER_ID.
+      When the question gives a period ("delayed last month"), filter by SALES_ORDERS.ORDER_DATE.
+    expression:
+      sqlite: >
+        SALES_ORDERS.STATUS <> 'CANCELLED' AND (
+          SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE
+          OR (SHIPMENTS.DELIVERED_DATE IS NULL AND SALES_ORDERS.PROMISED_DELIVERY_DATE < '{{today}}')
+        )
+      postgres: >
+        SALES_ORDERS.STATUS <> 'CANCELLED' AND (
+          SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE
+          OR (SHIPMENTS.DELIVERED_DATE IS NULL AND SALES_ORDERS.PROMISED_DELIVERY_DATE < DATE '{{today}}')
+        )
+      oracle: >
+        SALES_ORDERS.STATUS <> 'CANCELLED' AND (
+          SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE
+          OR (SHIPMENTS.DELIVERED_DATE IS NULL AND SALES_ORDERS.PROMISED_DELIVERY_DATE < DATE '{{today}}')
+        )
+      mysql: >
+        SALES_ORDERS.STATUS <> 'CANCELLED' AND (
+          SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE
+          OR (SHIPMENTS.DELIVERED_DATE IS NULL AND SALES_ORDERS.PROMISED_DELIVERY_DATE < '{{today}}')
+        )
+      sqlserver: >
+        SALES_ORDERS.STATUS <> 'CANCELLED' AND (
+          SHIPMENTS.DELIVERED_DATE > SALES_ORDERS.PROMISED_DELIVERY_DATE
+          OR (SHIPMENTS.DELIVERED_DATE IS NULL AND SALES_ORDERS.PROMISED_DELIVERY_DATE < '{{today}}')
+        )
+    tables: [SALES_ORDERS, SHIPMENTS]
+
+  - name: active_customer
+    label: Active customer
+    synonyms: [current customer, live account]
+    description: Customer with IS_ACTIVE = 1.
+    expression: CUSTOMERS.IS_ACTIVE = 1
+    tables: [CUSTOMERS]
+
+  - name: new_customer
+    label: New customer
+    synonyms: [new account, newly acquired customer, new logo]
+    description: Customer whose CREATED_DATE falls in the period being analysed.
+    expression: CUSTOMERS.CREATED_DATE BETWEEN :period_start AND :period_end
+    tables: [CUSTOMERS]
+
+  - name: valid_sale
+    label: Valid sale
+    synonyms: [non-cancelled order, booked order]
+    description: Orders that count towards sales (not cancelled).
+    expression: SALES_ORDERS.STATUS <> 'CANCELLED'
+    tables: [SALES_ORDERS]

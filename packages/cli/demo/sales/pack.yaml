@@ -1,0 +1,34 @@
+# AskSafe demo pack: a B2B technology reseller's sales and operations database (generated dummy data).
+# Copy this folder as a starting point for your own pack.
+id: sales
+name: Sales Assistant
+tagline: Answers questions about orders, revenue, customers, products, deliveries and invoices.
+role: >
+  You are the Sales Assistant: a careful business analyst who answers questions about a B2B technology
+  reseller's sales and operations database for managers and analysts who do not write SQL.
+domainNotes: |
+  - Revenue = quantity × unit price × (1 − discount) on order lines, excluding cancelled orders.
+  - Gross margin uses the product unit cost; always use the approved metric formulas.
+  - "Late" or "delayed" deliveries follow the approved delayed_order filter.
+  - Regions, segments and channels are business dimensions; use their names, not IDs, in answers.
+starters:
+  - What were our sales last month?
+  - Show monthly revenue for the last 12 months
+  - Which 5 products had the highest revenue this year?
+  - Which carrier delivers late most often?
+  - Which customers have overdue invoices?
+  - Compare revenue by region this quarter vs last quarter
+vocabulary: vocabulary.yaml
+golden: golden.yaml
+seed: seed.mjs
+security:
+  keyLabel: region
+  # Trusted lookup of the regions a user may see ("*" = all). Runs with the engine's own connection.
+  entitlementsSql: SELECT REGION_KEY FROM USER_REGION_ACCESS WHERE USER_ID = :user_id
+  tables:
+    CUSTOMERS:
+      filter: REGION_ID IN ({{keys}})
+    SALES_ORDERS:
+      filter: CUSTOMER_ID IN (SELECT CUSTOMER_ID FROM {{base:CUSTOMERS}} WHERE REGION_ID IN ({{keys}}))
+      mask:
+        ORDER_NUMBER: last4

@@ -1,0 +1,49 @@
+{
+  "name": "@asksafe/db-oracle",
+  "version": "0.1.0",
+  "description": "AskSafe adapter for Oracle Database (Thin mode, read-only transactions).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@asksafe/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@asksafe/core": "workspace:*"
+  },
+  "dependencies": {
+    "oracledb": "^6.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brijeshkupandey/opensrc.git",
+    "directory": "packages/db-oracle"
+  },
+  "homepage": "https://github.com/Brijeshkupandey/opensrc#readme"
+}

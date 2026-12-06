@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "type": "string"
+    },
+    "time": {
+      "default": {
+        "fiscal_year_start_month": 1,
+        "periods": []
+      },
+      "type": "object",
+      "properties": {
+        "default_date_column": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w$#]*\\.[A-Za-z_][\\w$#]*$"
+        },
+        "date_storage": {
+          "type": "string"
+        },
+        "fiscal_year_start_month": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "periods": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "term",
+              "meaning"
+            ]
+          }
+        }
+      }
+    },
+    "entities": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "synonyms": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columns": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "default": "",
+                  "type": "string"
+                },
+                "synonyms": {
+                  "default": [],
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "integer",
+                    "decimal",
+                    "currency",
+                    "percent",
+                    "date",
+                    "month"
+                  ]
+                },
+                "sensitive": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "categorical": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "table",
+          "label",
+          "columns"
+        ]
+      }
+    },
+    "relationships": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][\\w$#]*\\.[A-Za-z_][\\w$#]*$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][\\w$#]*\\.[A-Za-z_][\\w$#]*$"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    "metrics": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "synonyms": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sqlite": {
+                    "type": "string"
+                  },
+                  "postgres": {
+                    "type": "string"
+                  },
+                  "oracle": {
+                    "type": "string"
+                  },
+                  "mysql": {
+                    "type": "string"
+                  },
+                  "sqlserver": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "tables": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required_filters": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sqlite": {
+                      "type": "string"
+                    },
+                    "postgres": {
+                      "type": "string"
+                    },
+                    "oracle": {
+                      "type": "string"
+                    },
+                    "mysql": {
+                      "type": "string"
+                    },
+                    "sqlserver": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "date_column": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][\\w$#]*\\.[A-Za-z_][\\w$#]*$"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "integer",
+              "decimal",
+              "currency",
+              "percent",
+              "date",
+              "month"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "expression",
+          "tables"
+        ]
+      }
+    },
+    "filters": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "synonyms": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sqlite": {
+                    "type": "string"
+                  },
+                  "postgres": {
+                    "type": "string"
+                  },
+                  "oracle": {
+                    "type": "string"
+                  },
+                  "mysql": {
+                    "type": "string"
+                  },
+                  "sqlserver": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "tables": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "expression",
+          "tables"
+        ]
+      }
+    }
+  },
+  "required": [
+    "name",
+    "entities"
+  ]
+}
