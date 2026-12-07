@@ -2,7 +2,7 @@
 
 Date: 2026-12-06. Result: **all 346 automated tests that can run here pass** (PostgreSQL 16 and MySQL 8.0 live);
 build, type check, lint and formatting are clean. The desktop app was built as a Linux installer (AppImage) and
-tested. Oracle, MariaDB and SQL Server tests run on GitHub CI in containers. A **real AI model (Anthropic Claude)
+tested. Oracle, MariaDB and SQL Server tests ran on GitHub CI against real servers and pass. A **real AI model (Anthropic Claude)
 answered 59 of 61 golden questions on SQLite and 57 of 61 on MySQL**, worked on a database it had never seen,
 and passed every safety scenario.
 
@@ -100,11 +100,18 @@ Note: `claude-sonnet-4-5` was retired by Anthropic; the defaults now use `claude
 exact spelling on MySQL and SQL Server, and a test covers it. MySQL also runs DDL inside a read-only
 transaction, so the docs require a SELECT-only account (the guard already refuses DDL).
 
-## Not yet verified
+## GitHub CI (first run after publishing)
 
-1. **Oracle, MariaDB, SQL Server and the macOS/Windows installers** are verified on GitHub (the `oracle`,
-   `mariadb` and `sqlserver` CI jobs and the `Desktop installers` workflow) once the code is pushed. The SQL
-   Server adapter has not yet run against a real server: its live tests run for the first time in CI.
+| Job | Database | Result |
+| --- | --- | --- |
+| `check` | PostgreSQL 16, MySQL 8.4 | ✅ build, type check, lint, format, all tests (incl. 63 PostgreSQL + 63 MySQL live tests, browser test) |
+| `oracle` | Oracle Database Free 23 | ✅ 6 / 6 |
+| `mariadb` | MariaDB 11.4 | ✅ 63 / 63, incl. all golden reference queries |
+| `sqlserver` | SQL Server 2022 | ✅ 19 / 19 tests passed; the job then timed out closing the connection pool. Fixed: a rollback refused while a stopped request was still finishing is now retried, and closing is time-limited |
+
+## Still to verify
+
+1. **macOS and Windows installers**: built by the `Desktop installers` workflow on GitHub when it is run.
 
 ## How to repeat
 

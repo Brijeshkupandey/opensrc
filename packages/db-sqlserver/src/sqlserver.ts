@@ -139,7 +139,7 @@ export class SqlServerDataSource implements DataSource {
       const r = await req.query<T>(text);
       return r.recordset ?? [];
     } finally {
-      await tx.rollback().catch(() => undefined);
+      await rollbackWhenIdle(tx);
     }
   }
 
@@ -332,7 +332,7 @@ export class SqlServerDataSource implements DataSource {
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener("abort", onAbort);
-      await tx.rollback().catch(() => undefined);
+      await rollbackWhenIdle(tx);
     }
   }
 
@@ -341,7 +341,34 @@ export class SqlServerDataSource implements DataSource {
   }
 
   async close(): Promise<void> {
-    await this.pool.close();
+    // Never hang the host on shutdown: a connection the driver failed to release must not block exit.
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([
+      this.pool.close().catch(() => undefined),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, 10_000);
+        timer.unref();
+      }),
+    ]);
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Roll back and return the connection to the pool. After a request is stopped early (row limit, timeout,
+ * cancel) the driver may still be finishing it and refuses the rollback ("request in progress"); without a
+ * retry the connection would never be released and closing the pool would wait forever.
+ */
+async function rollbackWhenIdle(tx: sql.Transaction): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try {
+      await tx.rollback();
+      return;
+    } catch (err) {
+      // EABORT / ENOTBEGUN: the server already rolled back and the driver released the connection.
+      if ((err as { code?: string }).code !== "EREQINPROG") return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
   }
 }
 
