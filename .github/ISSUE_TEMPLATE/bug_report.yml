@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the question asked and the generated SQL if relevant. Do not paste real or sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: setup
+    attributes:
+      label: Set-up
+      description: AskSafe version, database adapter, AI provider, operating system
+  - type: markdown
+    attributes:
+      value: "Found a security problem? Please report it privately — see SECURITY.md."
