@@ -1,7 +1,8 @@
 name: Desktop installers
 
 # Builds the desktop template's installers on each operating system: run it by hand (Actions → Desktop
-# installers → Run workflow) or by pushing a version tag such as v0.1.0. Installers are unsigned.
+# installers → Run workflow) or by pushing a version tag such as v0.1.0. Installers are not signed with a
+# developer certificate (the macOS app is ad-hoc signed), so the first launch needs a right-click → Open.
 on:
   workflow_dispatch:
   push:
@@ -20,16 +21,16 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter @asksafe/desktop-example dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: asksafe-desktop-${{ matrix.os }}
           path: |
@@ -37,3 +38,4 @@ jobs:
             examples/desktop/release/*.exe
             examples/desktop/release/*.AppImage
           if-no-files-found: error
+          retention-days: 30

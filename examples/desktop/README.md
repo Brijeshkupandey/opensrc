@@ -17,4 +17,11 @@ Change `productName`, `appId` and icons in `package.json` for your own app.
 `app.mjs` is the app; `main.mjs` runs it from source; `build.mjs` bundles it (with the @asksafe packages) into
 `dist/main.mjs` for installers. Installers for macOS, Windows and Linux are built on GitHub by the
 **Desktop installers** workflow (Actions → Desktop installers → Run workflow, or push a `v*` tag). They are
-unsigned; sign them with your own certificates before distributing widely.
+not signed with a developer certificate; sign them with your own before distributing widely.
+
+Opening the unsigned installers the first time:
+
+- **macOS** (`AskSafe-0.1.0-arm64.dmg`, Apple silicon): open the .dmg and drag AskSafe to Applications. The first
+  time, right-click AskSafe → **Open** → **Open**. If macOS says the app is damaged, run
+  `xattr -cr /Applications/AskSafe.app` once in Terminal (it removes the download quarantine flag).
+- **Windows** (`AskSafe Setup 0.1.0.exe`): if SmartScreen appears, click **More info** → **Run anyway**.

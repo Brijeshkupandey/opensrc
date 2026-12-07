@@ -9,3 +9,10 @@ onlyBuiltDependencies:
   - oracledb
   - "@parcel/watcher"
   - "@tailwindcss/oxide"
+
+# Security fixes for transitive dependencies (pnpm audit / Dependabot).
+overrides:
+  uuid@<11.1.1: ^11.1.1
+  tar@<8.0.2: ^8.1.4
+  glob@<14.0.6: ^15.0.2
+  minimatch@<11.0.8: ^11.0.10

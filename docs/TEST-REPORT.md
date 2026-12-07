@@ -10,7 +10,7 @@ and passed every safety scenario.
 
 | Run | Machine | Software |
 | --- | --- | --- |
-| A — full | Cloud Linux x64 | Node.js 22.23, pnpm 10.28, PostgreSQL 16, MySQL 8.0.46, Chromium (Playwright 1.63), Electron 38.8.6 with Xvfb |
+| A — full | Cloud Linux x64 | Node.js 22.23, pnpm 10.28, PostgreSQL 16, MySQL 8.0.46, Chromium (Playwright 1.63), Electron 45.6.1 with Xvfb |
 | B — independent | The owner's computer (Linux arm64 VM) | Node.js 22.23, pnpm 10.28 — clean copy of the repository, fresh install |
 
 ## Results by package
@@ -108,6 +108,13 @@ transaction, so the docs require a SELECT-only account (the guard already refuse
 | `oracle` | Oracle Database Free 23 | ✅ 6 / 6 |
 | `mariadb` | MariaDB 11.4 | ✅ 63 / 63, incl. all golden reference queries |
 | `sqlserver` | SQL Server 2022 | ✅ 19 / 19 tests passed; the job then timed out closing the connection pool. Fixed: a rollback refused while a stopped request was still finishing is now retried, and closing is time-limited |
+
+## Security update
+
+`pnpm audit`: **no known vulnerabilities** (was 61 in the lockfile: 30 high, 24 moderate, 7 low). Electron
+38 → 45.6.1, electron-builder → 26.18, ECharts 5 → 6.1, and safe versions forced for `uuid`, `tar`, `glob` and
+`minimatch`. GitHub Actions moved to current versions (no more Node 20 deprecation warnings). After the update
+all tests pass again, including the AppImage built with the new tools and its end-to-end test.
 
 ## Still to verify
 
