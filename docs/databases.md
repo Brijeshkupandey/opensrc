@@ -10,9 +10,10 @@ so `asksafe init` drafts a vocabulary for a database it has never seen, and the 
 | `mysql`     | `@asksafe/db-mysql`        | MySQL 8 and MariaDB: `START TRANSACTION READ ONLY`, time limit, streamed rows, `KILL QUERY`    |
 | `sqlserver` | `@asksafe/db-sqlserver`    | SQL Server 2017+ and Azure SQL: transaction always rolled back, time limit, streamed rows, cancel |
 | `oracle`    | `@asksafe/db-oracle`       | Thin mode (no Instant Client), `SET TRANSACTION READ ONLY`, call timeout, `break()`            |
+| `redis`     | `@asksafe/db-redis`        | Redis 6.2+ (Hash, RedisJSON, JSON strings): keys mapped to tables, answered from a read-only snapshot |
 
-The `asksafe` CLI includes the PostgreSQL adapter and installs the MySQL, SQL Server and Oracle adapters as
-optional dependencies. Other databases need an adapter (see the end of this page).
+The `asksafe` CLI includes the PostgreSQL adapter and installs the MySQL, SQL Server, Oracle and Redis adapters
+as optional dependencies. Other databases need an adapter (see the end of this page).
 
 ```bash
 # Any database: point AskSafe at it and let it draft the vocabulary from the catalogue
@@ -27,6 +28,7 @@ cd my-project && asksafe validate && asksafe ask "How many orders did we get las
 | MySQL      | `mysql://reader:secret@host:3306/sales?ssl={"rejectUnauthorized":true}`                     |
 | SQL Server | `sqlserver://reader:secret@host:1433/sales?encrypt=true` or an ADO connection string        |
 | Oracle     | `DB_USER`, `DB_PASSWORD`, `DB_CONNECT_STRING=host:1521/service`                            |
+| Redis      | `redis://asksafe_reader:secret@host:6379/0` (`rediss://` for TLS)                          |
 
 ## Always use a read-only account
 
@@ -75,6 +77,62 @@ GRANT SELECT ON SCHEMA::sales TO asksafe_reader;
 
 **SQLite**: the file is opened read-only.
 
+## Redis
+
+Redis has no SQL and no table catalogue, so AskSafe never asks Redis to run a query, and the AI never sends a
+Redis command. Instead:
+
+1. **A mapping file** (`redis-tables.yaml`) says which keys form which table. `asksafe init --db redis` drafts
+   it by walking the keys: `customer:42` → table `CUSTOMER`, value types (Hash, RedisJSON, JSON in a string)
+   detected, column types inferred from samples (text, integer, real, date, boolean), the id found from the
+   key, and `X_ID` columns linked to the table they point to. Lists, sets, sorted sets and streams are skipped
+   and reported. Review the file like the vocabulary.
+2. **A snapshot**: AskSafe reads the mapped keys with read-only commands only (`SCAN`, `TYPE`, `HGETALL`,
+   `GET`, `JSON.GET`; anything else is refused in code) into a private SQLite file, and the AI's SQL runs
+   there. The SQL guard, row security, masking, privacy modes and audit work exactly as for SQLite.
+3. **Freshness and size**: the snapshot is read again when it is older than `refreshSeconds` (default 60;
+   `0` = before every question). A table with more keys than `maxKeysPerTable` (default 100,000) is refused
+   rather than answered from partial data; raise the limit for bigger data sets, keeping in mind that each
+   refresh reads every mapped key.
+
+```yaml
+# redis-tables.yaml (excerpt)
+refreshSeconds: 60
+maxKeysPerTable: 100000
+tables:
+  ORDERS:
+    keys: "order:*"           # SCAN pattern
+    type: hash                 # hash | json (RedisJSON) | string (JSON text)
+    primaryKey: [ORDER_ID]
+    columns:
+      ORDER_ID: { type: integer, field: order_id }
+      ORDER_DATE: { type: date, field: order_date }
+      CUSTOMER_ID: { type: integer, field: customer_id }
+    references:
+      CUSTOMER_ID: CUSTOMER.ID
+  PRODUCT:
+    keys: "product:*"
+    type: string
+    keyColumn: ID              # filled from the last part of the key (product:7 → 7)
+    columns:
+      ID: integer
+      PRICE: { type: real, field: price }
+      BRAND: { type: text, field: details.brand }   # nested JSON field
+```
+
+```yaml
+# asksafe.yaml
+database: { kind: redis, url: "${DATABASE_URL}", path: ./redis-tables.yaml }
+```
+
+**Use an account that may only read** (Redis 6+ ACL):
+
+```
+ACL SETUSER asksafe_reader on >… ~* &* -@all +@read +@connection -@dangerous
+```
+
+AskSafe's tests connect with exactly this account, which proves the adapter needs nothing more.
+
 ## Try another database with the demo data
 
 Each adapter can copy a SQLite database (such as the demo's) into a test database:
@@ -83,6 +141,7 @@ Each adapter can copy a SQLite database (such as the demo's) into a test databas
 import { importSqliteIntoPostgres } from "@asksafe/db-postgres";
 import { importSqliteIntoMysql } from "@asksafe/db-mysql";
 import { importSqliteIntoSqlServer } from "@asksafe/db-sqlserver";
+import { importSqliteIntoRedis, mappingYaml } from "@asksafe/db-redis"; // returns the mapping to save
 await importSqliteIntoPostgres("my-demo/.asksafe/sales.db", "postgres://admin@localhost/test", { schema: "sales", replace: true });
 await importSqliteIntoMysql("my-demo/.asksafe/sales.db", "mysql://root:pw@localhost:3306/sales", { replace: true });
 await importSqliteIntoSqlServer("my-demo/.asksafe/sales.db", "sqlserver://sa:pw@localhost:1433/test?trustServerCertificate=true", { schema: "sales", replace: true });

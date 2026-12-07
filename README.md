@@ -4,7 +4,7 @@
 
 AskSafe turns a question such as *"What were our sales last month by region?"* into a read-only SQL query,
 runs it, and answers with a short summary, a table, a chart and the SQL it used. It works with **SQLite,
-PostgreSQL, MySQL/MariaDB, SQL Server and Oracle** (and any database you write an adapter for), described in a
+PostgreSQL, MySQL/MariaDB, SQL Server, Oracle and Redis** (and any database you write an adapter for), described in a
 small **pack** that `asksafe init` drafts from the database itself (tables, approved business terms, who may
 see what), any AI model
 (OpenAI-compatible, Anthropic, local models through Ollama, GitHub Copilot), and from wherever you work:
@@ -63,7 +63,8 @@ asksafe validate && asksafe doctor
 ```
 
 The same works for `--db mysql` (`mysql://…:3306/db`), `--db sqlserver` (`sqlserver://…:1433/db`),
-`--db oracle` and `--db sqlite --path file.db` — see [Databases](docs/databases.md).
+`--db oracle`, `--db redis` (`redis://…:6379/0`) and `--db sqlite --path file.db` — see
+[Databases](docs/databases.md).
 
 `init` reads the database catalogue and drafts a pack: tables, columns, relationships, likely sensitive
 columns (e-mail, phone, salary, …) and categorical columns. Review it, add your business metrics, and you are
@@ -90,6 +91,7 @@ ready. See [Writing a pack](docs/packs.md).
 | [`@asksafe/db-mysql`](packages/db-mysql)        | MySQL 8 and MariaDB adapter                                                       |
 | [`@asksafe/db-sqlserver`](packages/db-sqlserver) | SQL Server and Azure SQL adapter                                                  |
 | [`@asksafe/db-oracle`](packages/db-oracle)      | Oracle adapter (Thin mode, no Instant Client)                                     |
+| [`@asksafe/db-redis`](packages/db-redis)        | Redis adapter: keys mapped to tables, read-only snapshot                          |
 | [`@asksafe/provider-copilot`](packages/provider-copilot) | GitHub Copilot as the AI provider                                        |
 | [`@asksafe/mcp`](packages/mcp)                  | MCP server                                                                        |
 | [`@asksafe/server`](packages/server)            | REST API                                                                          |
@@ -102,7 +104,7 @@ SQLite and the OpenAI-compatible and Anthropic providers are built into the core
 - [Getting started](docs/getting-started.md)
 - [Configuration: asksafe.yaml, environment variables, policy](docs/configuration.md)
 - [Writing a pack: vocabulary, row security, golden questions](docs/packs.md)
-- [Databases: SQLite, PostgreSQL, MySQL, SQL Server, Oracle, writing an adapter](docs/databases.md)
+- [Databases: SQLite, PostgreSQL, MySQL, SQL Server, Oracle, Redis, writing an adapter](docs/databases.md)
 - [AI providers: OpenAI, Azure, Ollama, Anthropic, Copilot](docs/ai-providers.md)
 - [Interfaces: CLI, MCP, REST API, React, desktop](docs/interfaces.md)
 - [Security model](docs/security.md) · [Architecture](docs/architecture.md) · [Roadmap](docs/PLAN.md)

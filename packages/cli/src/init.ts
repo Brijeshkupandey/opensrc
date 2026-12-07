@@ -99,6 +99,7 @@ export async function runInit(o: InitOptions): Promise<{ files: string[]; notes:
     ...(aiInfo?.key ? [`${aiInfo.key}=`] : []),
     ...(o.database.kind === "postgres" ? ["DATABASE_URL=postgres://reader:password@host:5432/database"] : []),
     ...(o.database.kind === "mysql" ? ["DATABASE_URL=mysql://reader:password@host:3306/database"] : []),
+    ...(o.database.kind === "redis" ? ["DATABASE_URL=redis://asksafe_reader:password@host:6379/0"] : []),
     ...(o.database.kind === "sqlserver"
       ? ["DATABASE_URL=sqlserver://reader:password@host:1433/database?encrypt=true"]
       : []),

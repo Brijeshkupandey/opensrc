@@ -49,6 +49,7 @@
   "optionalDependencies": {
     "@asksafe/db-mysql": "workspace:^",
     "@asksafe/db-oracle": "workspace:^",
+    "@asksafe/db-redis": "workspace:^",
     "@asksafe/db-sqlserver": "workspace:^",
     "@asksafe/provider-copilot": "workspace:^"
   },

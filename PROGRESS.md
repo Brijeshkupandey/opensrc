@@ -81,5 +81,8 @@ Status marks: ⬜ not started · 🔄 in progress · ✅ done · ❌ blocked
   queries) and `@asksafe/db-sqlserver` (SQL Server / Azure SQL; live tests run in CI). Guard hardened for MySQL
   comments, backslash strings and SQL Server brackets; exact table spelling enforced where names are
   case-sensitive. Real AI on MySQL: 57/61 golden questions, and an unseen HR database worked from `asksafe init`.
+- Redis: `@asksafe/db-redis` maps keys to tables (`redis-tables.yaml`, drafted by `asksafe init --db redis`)
+  and answers from a read-only SQLite snapshot. 68 live tests (incl. all golden queries), real-AI test on an
+  unseen Redis database.
 - Still needs the owner: running the publish launcher
   (GitHub sign-in) — `Projects/Publish AskSafe to GitHub.command`.

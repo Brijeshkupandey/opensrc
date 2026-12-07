@@ -65,7 +65,7 @@ const EnvSchema = z.object({
 /** Which database to connect to. `kind` selects the adapter (built in: "sqlite"; plug-ins: "postgres", "oracle", …). */
 export interface DatabaseConfig {
   kind: string;
-  /** SQLite file. */
+  /** SQLite file, or the Redis mapping file (redis-tables.yaml). */
   path?: string;
   /** Connection URL (Postgres and other URL-based adapters). */
   url?: string;
@@ -117,10 +117,18 @@ export interface LoadConfigOptions {
   pack?: Pick<AgentPack, "id" | "rootDir" | "semanticModelPath">;
 }
 
+/**
+ * Database kinds whose queries run in another dialect. Redis has no SQL: its adapter copies the mapped keys
+ * into a SQLite snapshot, so the AI writes SQLite.
+ */
+const KIND_DIALECTS: Record<string, Dialect> = { redis: "sqlite" };
+
 /** The dialect a database kind speaks, unless configured explicitly. */
 export function dialectFor(database: Pick<DatabaseConfig, "kind">, explicit?: Dialect): Dialect {
   if (explicit) return explicit;
   if ((DIALECTS as readonly string[]).includes(database.kind)) return database.kind as Dialect;
+  const mapped = KIND_DIALECTS[database.kind];
+  if (mapped) return mapped;
   throw new Error(
     `Unknown SQL dialect for database kind "${database.kind}". Set SQL_DIALECT to one of: ${DIALECTS.join(", ")}.`,
   );

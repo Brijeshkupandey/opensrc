@@ -28,8 +28,14 @@ jobs:
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -prootpw" --health-interval 5s --health-timeout 5s
           --health-retries 20
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       PG_TEST_URL: postgres://postgres:postgres@127.0.0.1:5432/asksafe_test
+      REDIS_TEST_URL: redis://127.0.0.1:6379/0
       MYSQL_TEST_URL: mysql://root:rootpw@127.0.0.1:3306/?allowPublicKeyRetrieval=true
     steps:
       - uses: actions/checkout@v7

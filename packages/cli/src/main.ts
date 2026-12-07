@@ -1,8 +1,10 @@
 /**
  * asksafe — ask your database questions in plain English, safely.
  */
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import type * as RedisAdapter from "@asksafe/db-redis";
 import {
   bold,
   dim,
@@ -10,6 +12,7 @@ import {
   loadConfig,
   loadProject,
   red,
+  yellow,
   type DatabaseConfig,
   type Dialect,
 } from "@asksafe/core";
@@ -33,6 +36,8 @@ Getting started:
                           --db mysql [--url-env DATABASE_URL]      MySQL / MariaDB (mysql://user:pw@host:3306/db)
                           --db sqlserver [--url-env DATABASE_URL]  SQL Server / Azure SQL
                                         [--schema dbo]             (sqlserver://user:pw@host:1433/db)
+                          --db redis [--url-env DATABASE_URL]      Redis (redis://user:pw@host:6379/0): drafts
+                                        [--path redis-tables.yaml] redis-tables.yaml from the keys, or uses yours
                           --id <pack-id> --name "<Assistant name>" --tables A,B,C
                           --ai openai|anthropic|copilot [--model <name>]   --force
 
@@ -132,6 +137,35 @@ async function main(argv: string[]): Promise<number> {
         connectString: "${DB_CONNECT_STRING}",
         ...(values.schema ? { schema: values.schema } : {}),
       };
+    } else if (kind === "redis") {
+      const envName = values["url-env"]!;
+      const url = process.env[envName];
+      if (!url) throw new Error(`Set ${envName} to the Redis URL (redis://user:password@host:6379/0) first.`);
+      let mappingFile: string;
+      if (values.path) mappingFile = path.resolve(values.path);
+      else {
+        // Redis has no catalogue: draft the key-to-table mapping from the keys themselves.
+        const redis = (await import("@asksafe/db-redis")) as typeof RedisAdapter;
+        mappingFile = path.join(dir, "redis-tables.yaml");
+        if (existsSync(mappingFile) && !values.force)
+          throw new Error(`${mappingFile} already exists (use --force to overwrite, or --path to use it).`);
+        const reader = await redis.RedisReader.connect(url);
+        let draft;
+        try {
+          draft = await redis.draftMapping(reader);
+        } finally {
+          await reader.close();
+        }
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(mappingFile, redis.mappingYaml(draft.mapping));
+        const n = Object.keys(draft.mapping.tables).length;
+        console.log(
+          `${bold("Redis")}: mapped ${n} key prefix${n === 1 ? "" : "es"} to tables in redis-tables.yaml`,
+        );
+        for (const note of draft.notes) console.log(yellow(`! ${note}`));
+      }
+      database = { kind, url, path: mappingFile };
+      databaseYaml = { kind, url: `\${${envName}}`, path: path.relative(dir, mappingFile) || mappingFile };
     } else {
       // MySQL, SQL Server and plug-in databases: a connection URL read from an environment variable.
       const envName = values["url-env"]!;

@@ -3,6 +3,13 @@
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `@asksafe/db-redis`: Redis support. Keys (Hash, RedisJSON, JSON strings) are mapped to tables in
+  `redis-tables.yaml`, drafted by `asksafe init --db redis`; questions are answered from a read-only SQLite
+  snapshot refreshed every `refreshSeconds`, so every AskSafe safeguard applies. Only read commands are sent.
+
 ## [0.1.0] — 2026-12-06
 
 ### Added
