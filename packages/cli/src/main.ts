@@ -44,7 +44,7 @@ Options:
   -h, --help            Show this help
   -v, --version         Show the version
 
-Docs: https://github.com/asksafe/asksafe#readme`;
+Docs: https://github.com/Brijeshkupandey/opensrc#readme`;
 
 async function main(argv: string[]): Promise<number> {
   // `pnpm asksafe …` from the repository runs in packages/cli; work in the folder the user called it from.
