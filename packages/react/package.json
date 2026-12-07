@@ -40,7 +40,7 @@
   "dependencies": {
     "@asksafe/core": "workspace:^",
     "@tanstack/react-table": "^8.21.3",
-    "echarts": "^5.6.0",
+    "echarts": "^6.1.0",
     "lucide-react": "^0.500.0"
   },
   "devDependencies": {
