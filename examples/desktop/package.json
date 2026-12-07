@@ -10,8 +10,8 @@
     "start": "electron .",
     "bundle": "node build.mjs",
     "test": "vitest run",
-    "dist": "pnpm bundle && electron-builder",
-    "dist:dir": "pnpm bundle && electron-builder --dir"
+    "dist": "pnpm bundle && electron-builder --publish never",
+    "dist:dir": "pnpm bundle && electron-builder --dir --publish never"
   },
   "devDependencies": {
     "@asksafe/core": "workspace:*",
