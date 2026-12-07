@@ -28,6 +28,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Download the Electron binary for this OS (pnpm may skip Electron's install script in CI).
+      - run: node node_modules/electron/install.js
+        working-directory: examples/desktop
       - run: pnpm build
       - run: pnpm --filter @asksafe/desktop-example dist
       - uses: actions/upload-artifact@v7
