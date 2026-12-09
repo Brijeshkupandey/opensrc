@@ -197,6 +197,12 @@
                   },
                   "sqlserver": {
                     "type": "string"
+                  },
+                  "snowflake": {
+                    "type": "string"
+                  },
+                  "bigquery": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false
@@ -234,6 +240,12 @@
                       "type": "string"
                     },
                     "sqlserver": {
+                      "type": "string"
+                    },
+                    "snowflake": {
+                      "type": "string"
+                    },
+                    "bigquery": {
                       "type": "string"
                     }
                   },
@@ -311,6 +323,12 @@
                     "type": "string"
                   },
                   "sqlserver": {
+                    "type": "string"
+                  },
+                  "snowflake": {
+                    "type": "string"
+                  },
+                  "bigquery": {
                     "type": "string"
                   }
                 },

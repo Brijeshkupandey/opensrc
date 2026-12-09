@@ -8,7 +8,7 @@ folder) → `asksafe.yaml`. The **policy** caps everything a user setting can as
 ```yaml
 pack: ./packs/sales            # folder with pack.yaml (required)
 database:
-  kind: postgres               # sqlite | postgres | mysql | sqlserver | oracle | redis | any installed adapter
+  kind: postgres               # sqlite | postgres | mysql | sqlserver | oracle | snowflake | bigquery | redis | any adapter
   url: ${DATABASE_URL}         # ${NAME} = environment variable; ${NAME:-default} gives a default
   schema: sales
 # dialect: postgres            # only for adapters whose kind is not a dialect name

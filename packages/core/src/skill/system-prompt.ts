@@ -43,6 +43,21 @@ export const DIALECT_RULES: Record<Dialect, string> = {
 - Write table names exactly as the vocabulary shows them.
 - Never use GETDATE(), SYSDATETIME() or CURRENT_TIMESTAMP: always use the literal dates given below.
 - Do not end statements with ';'. Do not use [brackets] unless a name needs them, @variables or SELECT ... INTO.`,
+  snowflake: `SQL dialect: Snowflake.
+- Date columns are DATE. Compare with literals: ORDER_DATE BETWEEN '2026-09-01' AND '2026-09-30'.
+- Month bucket: TO_CHAR(d, 'YYYY-MM') or DATE_TRUNC('MONTH', d). Year: YEAR(d). Quarter: QUARTER(d).
+- Day difference: DATEDIFF('day', b, a) (a minus b, in days).
+- Limit rows with LIMIT n. Use COALESCE/NVL/IFF. ROUND(x, 2) for money. Integer division returns decimals.
+- Never use CURRENT_DATE, CURRENT_TIMESTAMP or SYSDATE(): always use the literal dates given below.
+- Do not end statements with ';'. Do not use // comments, $ or @ (stages, variables) or IDENTIFIER().`,
+  bigquery: `SQL dialect: Google BigQuery (GoogleSQL).
+- Date columns are DATE. Compare with literals: ORDER_DATE BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'.
+- Month bucket: FORMAT_DATE('%Y-%m', d) or DATE_TRUNC(d, MONTH). Year: EXTRACT(YEAR FROM d). Quarter: EXTRACT(QUARTER FROM d).
+- Day difference: DATE_DIFF(a, b, DAY) (a minus b, in days).
+- Limit rows with LIMIT n. Use COALESCE/IFNULL. ROUND(x, 2) for money. Use SAFE_DIVIDE(a, b) to avoid division by zero.
+- Strings use single quotes; never use backslashes, triple quotes or # comments. Write table names exactly as the vocabulary shows them, without project or dataset.
+- Never use CURRENT_DATE() or CURRENT_TIMESTAMP(): always use the literal dates given below.
+- Do not end statements with ';'.`,
 };
 
 export interface PromptOptions {
@@ -136,4 +151,8 @@ export const DIALECT_SUMMARY: Record<Dialect, string> = {
     "MySQL: 'YYYY-MM-DD' literals; DATE_FORMAT(d,'%Y-%m'); DATEDIFF(a, b); LIMIT n; no backticks; never NOW() or CURDATE().",
   sqlserver:
     "SQL Server: 'YYYY-MM-DD' literals; FORMAT(d,'yyyy-MM'); DATEDIFF(day, b, a); SELECT TOP n (no LIMIT); never GETDATE().",
+  snowflake:
+    "Snowflake: 'YYYY-MM-DD' literals; TO_CHAR(d,'YYYY-MM'); DATEDIFF('day', b, a); LIMIT n; never CURRENT_DATE.",
+  bigquery:
+    "BigQuery: DATE 'YYYY-MM-DD' literals; FORMAT_DATE('%Y-%m', d); DATE_DIFF(a, b, DAY); LIMIT n; no backslashes; never CURRENT_DATE().",
 };

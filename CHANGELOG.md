@@ -3,9 +3,16 @@
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased] — planned as 0.2.0
 
 ### Added
+- `@asksafe/db-snowflake`: Snowflake adapter (read-only role, statement time limit, rolled-back transactions,
+  compile-only checks).
+- `@asksafe/db-bigquery`: Google BigQuery adapter. Every query is dry-run first: it must be a SELECT and scan less
+  than `maximumBytesBilled`, which BigQuery also enforces on the job.
+- SQL guard rules for Snowflake (`//` comments, `SYSTEM$` functions, `IDENTIFIER()`, `RESULT_SCAN`) and BigQuery
+  (`#` comments, triple-quoted and backslash strings, `EXTERNAL_QUERY`, `EXPORT DATA`).
+- README: how AskSafe compares with other text-to-SQL tools.
 - `@asksafe/db-redis`: Redis support. Keys (Hash, RedisJSON, JSON strings) are mapped to tables in
   `redis-tables.yaml`, drafted by `asksafe init --db redis`; questions are answered from a read-only SQLite
   snapshot refreshed every `refreshSeconds`, so every AskSafe safeguard applies. Only read commands are sent.

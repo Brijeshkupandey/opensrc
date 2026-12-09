@@ -4,7 +4,7 @@
 
 AskSafe turns a question such as *"What were our sales last month by region?"* into a read-only SQL query,
 runs it, and answers with a short summary, a table, a chart and the SQL it used. It works with **SQLite,
-PostgreSQL, MySQL/MariaDB, SQL Server, Oracle and Redis** (and any database you write an adapter for), described in a
+PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, Snowflake, BigQuery and Redis** (and any database you write an adapter for), described in a
 small **pack** that `asksafe init` drafts from the database itself (tables, approved business terms, who may
 see what), any AI model
 (OpenAI-compatible, Anthropic, local models through Ollama, GitHub Copilot), and from wherever you work:
@@ -81,6 +81,27 @@ ready. See [Writing a pack](docs/packs.md).
 | Your app's frontend      | `@asksafe/react` components                                                                              |
 | Desktop                  | the Electron template in [`examples/desktop`](examples/desktop)                                          |
 
+## How AskSafe compares
+
+Many tools turn questions into SQL. AskSafe's focus is answering them **safely**, with every safeguard in the
+free, open source version. A summary as of late 2026, based on each project's public documentation; check the
+projects for current details. “—” means not checked.
+
+| | AskSafe | WrenAI | Vanna | DBHub / MCP Toolbox | Snowflake Cortex Analyst / Databricks Genie |
+| --- | --- | --- | --- | --- | --- |
+| Open source | ✅ Apache-2.0 | ✅ (some features paid) | ✅ MIT, archived Mar 2026 | ✅ | ❌ managed service |
+| Read-only SQL guard before the database | ✅ | — | your code | read-only mode | ✅ in-platform |
+| Row security and column masking per user | ✅ free | Enterprise plan | ✅ | ❌ | ✅ platform roles |
+| Control over what the AI model sees (rows, totals only, names only) | ✅ | — | — | — | data stays in the platform |
+| Tamper-evident audit log | ✅ | audit trails (Enterprise) | — | — | platform logs |
+| Golden-question accuracy tests | ✅ | — | — | — | verified queries / benchmarks |
+| Databases | SQLite, PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, Snowflake, BigQuery, Redis | 20+ sources | many (via code) | 5–20+ | one platform each |
+| Ways to use it | CLI, web, desktop app, REST, MCP, React | web app, API, MCP | Python library | MCP | platform UI, API |
+| Dashboards | ❌ answers, charts and exports | ✅ | ❌ | ❌ | ✅ |
+
+Choose AskSafe when you want to self-host, need per-user row security and an audit trail without an enterprise
+licence, or want the same guarded agent in a terminal, a browser, a desktop app and your AI assistant.
+
 ## Packages
 
 | Package                                         | Purpose                                                                           |
@@ -91,6 +112,8 @@ ready. See [Writing a pack](docs/packs.md).
 | [`@asksafe/db-mysql`](packages/db-mysql)        | MySQL 8 and MariaDB adapter                                                       |
 | [`@asksafe/db-sqlserver`](packages/db-sqlserver) | SQL Server and Azure SQL adapter                                                  |
 | [`@asksafe/db-oracle`](packages/db-oracle)      | Oracle adapter (Thin mode, no Instant Client)                                     |
+| [`@asksafe/db-snowflake`](packages/db-snowflake) | Snowflake adapter                                                                 |
+| [`@asksafe/db-bigquery`](packages/db-bigquery)  | Google BigQuery adapter (dry-run checks, byte caps)                               |
 | [`@asksafe/db-redis`](packages/db-redis)        | Redis adapter: keys mapped to tables, read-only snapshot                          |
 | [`@asksafe/provider-copilot`](packages/provider-copilot) | GitHub Copilot as the AI provider                                        |
 | [`@asksafe/mcp`](packages/mcp)                  | MCP server                                                                        |
@@ -104,7 +127,7 @@ SQLite and the OpenAI-compatible and Anthropic providers are built into the core
 - [Getting started](docs/getting-started.md)
 - [Configuration: asksafe.yaml, environment variables, policy](docs/configuration.md)
 - [Writing a pack: vocabulary, row security, golden questions](docs/packs.md)
-- [Databases: SQLite, PostgreSQL, MySQL, SQL Server, Oracle, Redis, writing an adapter](docs/databases.md)
+- [Databases: SQLite, PostgreSQL, MySQL, SQL Server, Oracle, Snowflake, BigQuery, Redis, writing an adapter](docs/databases.md)
 - [AI providers: OpenAI, Azure, Ollama, Anthropic, Copilot](docs/ai-providers.md)
 - [Interfaces: CLI, MCP, REST API, React, desktop](docs/interfaces.md)
 - [Security model](docs/security.md) · [Architecture](docs/architecture.md) · [Roadmap](docs/PLAN.md)

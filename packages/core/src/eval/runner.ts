@@ -43,6 +43,8 @@ const Case = z.object({
           oracle: z.string().optional(),
           mysql: z.string().optional(),
           sqlserver: z.string().optional(),
+          snowflake: z.string().optional(),
+          bigquery: z.string().optional(),
         })
         .strict(),
     ])

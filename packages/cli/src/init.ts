@@ -100,6 +100,17 @@ export async function runInit(o: InitOptions): Promise<{ files: string[]; notes:
     ...(o.database.kind === "postgres" ? ["DATABASE_URL=postgres://reader:password@host:5432/database"] : []),
     ...(o.database.kind === "mysql" ? ["DATABASE_URL=mysql://reader:password@host:3306/database"] : []),
     ...(o.database.kind === "redis" ? ["DATABASE_URL=redis://asksafe_reader:password@host:6379/0"] : []),
+    ...(o.database.kind === "snowflake"
+      ? [
+          "DATABASE_URL=snowflake://ASKSAFE_READER:password@ORG-ACCOUNT/DATABASE/SCHEMA?warehouse=WH&role=ASKSAFE_READ",
+        ]
+      : []),
+    ...(o.database.kind === "bigquery"
+      ? [
+          "DATABASE_URL=bigquery://PROJECT/DATASET?maximumBytesBilled=10000000000",
+          "GOOGLE_APPLICATION_CREDENTIALS=",
+        ]
+      : []),
     ...(o.database.kind === "sqlserver"
       ? ["DATABASE_URL=sqlserver://reader:password@host:1433/database?encrypt=true"]
       : []),

@@ -17,7 +17,9 @@ export interface GuardPolicy {
 }
 
 /** Dialects whose table names (and therefore CTE names) can be case-sensitive. */
-const CASE_SENSITIVE_TABLES = new Set(["mysql", "sqlserver"]);
+const CASE_SENSITIVE_TABLES = new Set(["mysql", "sqlserver", "bigquery"]);
+/** Dialects whose string literals accept backslash escapes, so a backslash could move where a string ends. */
+const BACKSLASH_ESCAPES = new Set(["mysql", "bigquery", "snowflake"]);
 
 export interface GuardResult {
   ok: boolean;
@@ -119,9 +121,16 @@ const BLOCKED_KEYWORDS = new Set([
   "REVERT",
   "SETUSER",
   "OBJECT_DEFINITION",
+  // BigQuery: federated queries to other databases, exports, scripting
+  "EXTERNAL_QUERY",
+  "EXPORT",
+  "ASSERT",
+  // Snowflake: dynamic names, earlier results
+  "IDENTIFIER",
+  "RESULT_SCAN",
 ]);
 
-const BLOCKED_PREFIXES = ["DBMS_", "UTL_", "SQLITE_", "OWA_", "APEX_", "CTX_", "PG_", "DBLINK"];
+const BLOCKED_PREFIXES = ["DBMS_", "UTL_", "SQLITE_", "OWA_", "APEX_", "CTX_", "PG_", "DBLINK", "SYSTEM$"];
 /** Word fragments that run SQL from a string (e.g. PostgreSQL query_to_xml), bypassing table checks. */
 const BLOCKED_INFIXES = ["_TO_XML"];
 const BLOCKED_SCHEMAS = new Set([
@@ -140,6 +149,7 @@ const BLOCKED_SCHEMAS = new Set([
   "MASTER",
   "MSDB",
   "TEMPDB",
+  "SNOWFLAKE",
 ]);
 /** Functions whose argument syntax uses FROM (e.g. EXTRACT(YEAR FROM d)); not a table reference. */
 const FROM_FUNCTIONS = new Set(["EXTRACT", "TRIM", "SUBSTRING", "OVERLAY", "POSITION"]);
@@ -200,7 +210,12 @@ export function checkSql(sqlInput: string, policy: GuardPolicy): GuardResult {
 
   let toks: Token[];
   try {
-    toks = tokenize(sql, { mysqlComments: policy.dialect === "mysql" });
+    toks = tokenize(sql, {
+      mysqlComments: policy.dialect === "mysql",
+      hashComments: policy.dialect === "bigquery",
+      slashComments: policy.dialect === "snowflake",
+      rejectTripleQuotes: policy.dialect === "bigquery",
+    });
   } catch (err) {
     issues.push(err instanceof TokenizeError ? err.message : "Could not read SQL.");
     return result();
@@ -219,8 +234,12 @@ export function checkSql(sqlInput: string, policy: GuardPolicy): GuardResult {
   // 3. Blocked keywords, functions, schemas, bind variables
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i]!;
-    // MySQL may treat "\" in a string as an escape, which would end the string somewhere else.
-    if (t.type === "string" && policy.dialect === "mysql" && t.value.includes("\\")) {
+    // These dialects may treat "\\" in a string as an escape, which would end the string somewhere else.
+    if (
+      (t.type === "string" || t.type === "quoted_ident") &&
+      BACKSLASH_ESCAPES.has(policy.dialect) &&
+      t.value.includes("\\")
+    ) {
       issues.push("Backslashes in string literals are not allowed.");
       break;
     }
