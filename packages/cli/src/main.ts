@@ -36,6 +36,8 @@ Getting started:
                           --db mysql [--url-env DATABASE_URL]      MySQL / MariaDB (mysql://user:pw@host:3306/db)
                           --db sqlserver [--url-env DATABASE_URL]  SQL Server / Azure SQL
                                         [--schema dbo]             (sqlserver://user:pw@host:1433/db)
+                          --db snowflake [--url-env DATABASE_URL]  Snowflake (snowflake://USER:PW@ACCOUNT/DB/SCHEMA?warehouse=WH)
+                          --db bigquery [--url-env DATABASE_URL]   BigQuery (bigquery://PROJECT/DATASET)
                           --db redis [--url-env DATABASE_URL]      Redis (redis://user:pw@host:6379/0): drafts
                                         [--path redis-tables.yaml] redis-tables.yaml from the keys, or uses yours
                           --id <pack-id> --name "<Assistant name>" --tables A,B,C
@@ -170,10 +172,13 @@ async function main(argv: string[]): Promise<number> {
       // MySQL, SQL Server and plug-in databases: a connection URL read from an environment variable.
       const envName = values["url-env"]!;
       const url = process.env[envName];
-      if (!url && (kind === "mysql" || kind === "sqlserver"))
-        throw new Error(
-          `Set ${envName} to the ${kind === "mysql" ? "MySQL URL (mysql://user:password@host:3306/db)" : "SQL Server URL (sqlserver://user:password@host:1433/db)"} first.`,
-        );
+      const examples: Record<string, string> = {
+        mysql: "MySQL URL (mysql://user:password@host:3306/db)",
+        sqlserver: "SQL Server URL (sqlserver://user:password@host:1433/db)",
+        snowflake: "Snowflake URL (snowflake://USER:PASSWORD@ACCOUNT/DATABASE/SCHEMA?warehouse=WH)",
+        bigquery: "BigQuery URL (bigquery://PROJECT/DATASET)",
+      };
+      if (!url && examples[kind]) throw new Error(`Set ${envName} to the ${examples[kind]} first.`);
       database = { kind, url, schema: values.schema };
       databaseYaml = { kind, url: `\${${envName}}`, ...(values.schema ? { schema: values.schema } : {}) };
     }

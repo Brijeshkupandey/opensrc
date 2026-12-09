@@ -20,6 +20,12 @@ export interface TokenizeOptions {
    * (so "1--1" is arithmetic). Other dialects treat every "--" as a comment.
    */
   mysqlComments?: boolean;
+  /** "#" starts a line comment (BigQuery). */
+  hashComments?: boolean;
+  /** "//" starts a line comment (Snowflake). */
+  slashComments?: boolean;
+  /** Refuse triple-quoted strings, which BigQuery reads differently from standard SQL. */
+  rejectTripleQuotes?: boolean;
 }
 
 export function tokenize(sql: string, opts: TokenizeOptions = {}): Token[] {
@@ -36,7 +42,9 @@ export function tokenize(sql: string, opts: TokenizeOptions = {}): Token[] {
     // -- line comment (MySQL: only when followed by whitespace or the end), # line comment (MySQL)
     const dashComment =
       ch === "-" && sql[i + 1] === "-" && (!opts.mysqlComments || i + 2 >= n || /\s/.test(sql[i + 2]!));
-    if (dashComment || (ch === "#" && opts.mysqlComments)) {
+    const hashComment = ch === "#" && (opts.mysqlComments || opts.hashComments);
+    const slashComment = ch === "/" && sql[i + 1] === "/" && opts.slashComments;
+    if (dashComment || hashComment || slashComment) {
       const end = sql.indexOf("\n", i);
       i = end === -1 ? n : end + 1;
       continue;
@@ -50,6 +58,8 @@ export function tokenize(sql: string, opts: TokenizeOptions = {}): Token[] {
       i = end + 2;
       continue;
     }
+    if (opts.rejectTripleQuotes && (sql.startsWith("'".repeat(3), i) || sql.startsWith('"'.repeat(3), i)))
+      throw new TokenizeError("Triple-quoted strings are not allowed.");
     // 'string' with '' escapes
     if (ch === "'") {
       let j = i + 1;

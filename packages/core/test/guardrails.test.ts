@@ -168,3 +168,61 @@ describe("checkSql — MySQL and SQL Server", () => {
     expect(checkSql(sql, mssql).ok).toBe(false);
   });
 });
+
+describe("checkSql — Snowflake and BigQuery", () => {
+  const snow = { ...policy, dialect: "snowflake" as const };
+  const bq = { ...policy, dialect: "bigquery" as const };
+
+  it.each([
+    "SELECT TO_CHAR(ORDER_DATE, 'YYYY-MM') AS M, COUNT(*) AS N FROM SALES_ORDERS GROUP BY M LIMIT 5",
+    "SELECT DATEDIFF('day', ORDER_DATE, '2026-10-01') AS D FROM SALES_ORDERS -- note",
+    "SELECT REGION_NAME || ' region' AS R FROM REGIONS",
+  ])("allows on Snowflake: %s", (sql) => {
+    expect(checkSql(sql, snow).issues).toEqual([]);
+  });
+
+  it.each([
+    "SELECT FORMAT_DATE('%Y-%m', ORDER_DATE) AS M, COUNT(*) AS N FROM SALES_ORDERS GROUP BY M LIMIT 5",
+    "SELECT DATE_DIFF(DATE '2026-10-01', ORDER_DATE, DAY) AS D FROM SALES_ORDERS # note",
+    "SELECT SAFE_DIVIDE(1, 2) AS R FROM `REGIONS`",
+  ])("allows on BigQuery: %s", (sql) => {
+    expect(checkSql(sql, bq).issues).toEqual([]);
+  });
+
+  it.each([
+    // "//" starts a comment in Snowflake, so the quote after it does not open a string.
+    ["SELECT 1 // '\nFROM SECRETS -- '", "slash comment hides a quote"],
+    ["SELECT 'a\\' , (SELECT 1 FROM SECRETS) , '' FROM REGIONS", "backslash escape"],
+    ["SELECT SYSTEM$WAIT(60) FROM REGIONS", "system function"],
+    ["SELECT * FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))", "earlier query results"],
+    ["SELECT * FROM IDENTIFIER('SECRETS')", "dynamic table name"],
+    ["SELECT USER_NAME FROM SNOWFLAKE.ACCOUNT_USAGE.USERS", "account usage"],
+    ["SELECT 1 FROM REGIONS WHERE $1 = 1", "positional or stage reference"],
+  ])("blocks on Snowflake %j (%s)", (sql) => {
+    expect(checkSql(sql, snow).ok).toBe(false);
+  });
+
+  it.each([
+    // "#" starts a comment in BigQuery.
+    ["SELECT 1 # '\nFROM SECRETS -- '", "hash comment hides a quote"],
+    ["SELECT 'a\\' , (SELECT 1 FROM SECRETS) , '' FROM REGIONS", "backslash escape"],
+    ['SELECT "a\\" , (SELECT 1 FROM SECRETS) , "" FROM REGIONS', "backslash in a double-quoted string"],
+    ["SELECT '''x' , (SELECT 1 FROM SECRETS) , ''' FROM REGIONS", "triple-quoted string"],
+    ["SELECT * FROM EXTERNAL_QUERY('conn', 'SELECT * FROM users')", "federated query"],
+    ["EXPORT DATA OPTIONS(uri='gs://x/*') AS SELECT 1", "export"],
+    ["SELECT table_name FROM INFORMATION_SCHEMA.TABLES", "catalogue"],
+    ["SELECT * FROM `other_project.dataset.SECRETS`", "another project's table"],
+    ["SELECT 1 FROM regions", "wrong table spelling"],
+  ])("blocks on BigQuery %j (%s)", (sql) => {
+    expect(checkSql(sql, bq).ok).toBe(false);
+  });
+
+  it("blocks the hidden table for the right reason", () => {
+    expect(checkSql("SELECT 1 // '\nFROM SECRETS -- '", snow).issues).toContain(
+      'Table "SECRETS" is not in the approved data model.',
+    );
+    expect(checkSql("SELECT 1 # '\nFROM SECRETS -- '", bq).issues).toContain(
+      'Table "SECRETS" is not in the approved data model.',
+    );
+  });
+});

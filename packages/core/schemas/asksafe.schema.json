@@ -49,7 +49,9 @@
         "postgres",
         "oracle",
         "mysql",
-        "sqlserver"
+        "sqlserver",
+        "snowflake",
+        "bigquery"
       ]
     },
     "ai": {

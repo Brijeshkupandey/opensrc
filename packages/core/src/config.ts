@@ -24,7 +24,15 @@ const intWithDefault = (d: number) =>
   z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(d));
 
 /** SQL dialects the engine knows how to prompt for and guard. */
-export const DIALECTS = ["sqlite", "postgres", "oracle", "mysql", "sqlserver"] as const;
+export const DIALECTS = [
+  "sqlite",
+  "postgres",
+  "oracle",
+  "mysql",
+  "sqlserver",
+  "snowflake",
+  "bigquery",
+] as const;
 export type Dialect = (typeof DIALECTS)[number];
 
 const EnvSchema = z.object({

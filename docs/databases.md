@@ -10,6 +10,8 @@ so `asksafe init` drafts a vocabulary for a database it has never seen, and the 
 | `mysql`     | `@asksafe/db-mysql`        | MySQL 8 and MariaDB: `START TRANSACTION READ ONLY`, time limit, streamed rows, `KILL QUERY`    |
 | `sqlserver` | `@asksafe/db-sqlserver`    | SQL Server 2017+ and Azure SQL: transaction always rolled back, time limit, streamed rows, cancel |
 | `oracle`    | `@asksafe/db-oracle`       | Thin mode (no Instant Client), `SET TRANSACTION READ ONLY`, call timeout, `break()`            |
+| `snowflake` | `@asksafe/db-snowflake`    | Statement time limit, cancel, transaction always rolled back, streamed rows, compile-only checks |
+| `bigquery`  | `@asksafe/db-bigquery`     | Free dry run first (SELECT only, bytes under `maximumBytesBilled`), job time limit, cancel      |
 | `redis`     | `@asksafe/db-redis`        | Redis 6.2+ (Hash, RedisJSON, JSON strings): keys mapped to tables, answered from a read-only snapshot |
 
 The `asksafe` CLI includes the PostgreSQL adapter and installs the MySQL, SQL Server, Oracle and Redis adapters
@@ -29,6 +31,8 @@ cd my-project && asksafe validate && asksafe ask "How many orders did we get las
 | SQL Server | `sqlserver://reader:secret@host:1433/sales?encrypt=true` or an ADO connection string        |
 | Oracle     | `DB_USER`, `DB_PASSWORD`, `DB_CONNECT_STRING=host:1521/service`                            |
 | Redis      | `redis://asksafe_reader:secret@host:6379/0` (`rediss://` for TLS)                          |
+| Snowflake  | `snowflake://ASKSAFE_READER:secret@ORG-ACCOUNT/SALES_DB/PUBLIC?warehouse=WH&role=ASKSAFE_READ` |
+| BigQuery   | `bigquery://PROJECT/DATASET?location=US&maximumBytesBilled=10000000000`                    |
 
 ## Always use a read-only account
 
@@ -74,6 +78,30 @@ GRANT SELECT ON SCHEMA::sales TO asksafe_reader;
 ```
 
 **Oracle**: a user with `CREATE SESSION` and `SELECT` on the reporting views only; set `schema` to the owner.
+
+**Snowflake** — there is no read-only session, so use a role that can only read (AskSafe also runs each query
+in a transaction it rolls back, and the SQL guard refuses anything but a single SELECT):
+
+```sql
+CREATE ROLE ASKSAFE_READ;
+GRANT USAGE ON WAREHOUSE REPORTING_WH TO ROLE ASKSAFE_READ;
+GRANT USAGE ON DATABASE SALES_DB TO ROLE ASKSAFE_READ;
+GRANT USAGE ON SCHEMA SALES_DB.PUBLIC TO ROLE ASKSAFE_READ;
+GRANT SELECT ON ALL TABLES IN SCHEMA SALES_DB.PUBLIC TO ROLE ASKSAFE_READ;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA SALES_DB.PUBLIC TO ROLE ASKSAFE_READ;
+CREATE USER ASKSAFE_READER PASSWORD = '…' DEFAULT_ROLE = ASKSAFE_READ;  -- or a key pair: ?privateKeyPath=
+GRANT ROLE ASKSAFE_READ TO USER ASKSAFE_READER;
+```
+
+Each session sets `STATEMENT_TIMEOUT_IN_SECONDS` to the query time limit and tags queries `asksafe`
+(`QUERY_TAG`). A small dedicated warehouse with auto-suspend keeps costs predictable.
+
+**BigQuery** — give the service account **BigQuery Data Viewer** on the dataset and **BigQuery Job User** on the
+project, nothing more. Credentials come from Application Default Credentials (`gcloud auth application-default
+login`), `GOOGLE_APPLICATION_CREDENTIALS`, or `keyFile=` in the URL. Before every query AskSafe sends a free dry
+run: BigQuery must report a `SELECT`, and the estimated scan must be under `maximumBytesBilled` (default 10 GB),
+which BigQuery also enforces on the real job, so one question can never run up a large bill. Queries name tables
+without project or dataset (the dataset is the job's default); table names are case-sensitive, as in MySQL.
 
 **SQLite**: the file is opened read-only.
 

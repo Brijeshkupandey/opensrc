@@ -105,7 +105,7 @@ describe("result column formats", () => {
   });
 
   it("has prompt rules for every dialect", () => {
-    for (const d of ["sqlite", "postgres", "oracle", "mysql", "sqlserver"] as const)
+    for (const d of ["sqlite", "postgres", "oracle", "mysql", "sqlserver", "snowflake", "bigquery"] as const)
       expect(
         buildSystemPrompt(SemanticModel.load(MODEL_PATH, d, TODAY), {
           today: TODAY,

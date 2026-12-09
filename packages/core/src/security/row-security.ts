@@ -47,6 +47,8 @@ function maskExpr(col: string, kind: MaskKind, dialect: Dialect): string {
     oracle: `'****' || SUBSTR(CAST(${col} AS VARCHAR2(4000)), -4)`,
     mysql: `CONCAT('****', RIGHT(CAST(${col} AS CHAR), 4))`,
     sqlserver: `'****' + RIGHT(CAST(${col} AS NVARCHAR(4000)), 4)`,
+    snowflake: `'****' || RIGHT(CAST(${col} AS VARCHAR), 4)`,
+    bigquery: `CONCAT('****', RIGHT(CAST(${col} AS STRING), 4))`,
   };
   return `CASE WHEN ${col} IS NULL THEN NULL ELSE ${masked[dialect]} END`;
 }
