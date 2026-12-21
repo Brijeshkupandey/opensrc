@@ -17,11 +17,11 @@
     "@asksafe/core": "workspace:*",
     "@asksafe/db-postgres": "workspace:*",
     "@asksafe/server": "workspace:*",
-    "electron": "45.6.1",
+    "electron": "45.8.1",
     "electron-builder": "^26.18.0",
-    "esbuild": "^0.25.0",
-    "playwright": "1.63.0",
-    "tsx": "^4.20.0"
+    "esbuild": "^0.28.2",
+    "playwright": "1.66.1",
+    "tsx": "^4.23.16"
   },
   "build": {
     "appId": "dev.asksafe.desktop",

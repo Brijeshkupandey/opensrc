@@ -46,9 +46,9 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",
     "@testing-library/react": "^16.3.0",
-    "@types/react": "^19.1.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tailwindcss": "^4.1.0"
